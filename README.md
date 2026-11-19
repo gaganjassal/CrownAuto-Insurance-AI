@@ -113,6 +113,29 @@ The browser UI streams each step live (routing, then each tool call, then the re
 Type: LLM / agent app · Scored with [`docs/project-metrics.md`](docs/project-metrics.md) on 2026-11-17 at `c26443b`.
 <!-- project-metrics:end -->
 
+<!-- project-maturity:start -->
+<!-- Generated from docs/maturity.json by the jassalcorp plugin (assess-maturity). Edit the JSON, then re-run. -->
+**Maturity: Prototype (1.8/5)**, a weighted average over 5 areas, focused on LLM / agents. A local multi-agent insurance assistant that installs, starts and passes its 50 offline tests exactly as documented, held back by no eval set, no measured cost per chat, no CI and no tracing.
+
+| Area | Weight | Level | Held back by |
+|---|---|---|---|
+| **LLM / agents** (focus) | 38% | ●○○○○ 1/5 | Eval set scores real model output on fixed inputs, Cost per run measured |
+| **App / API** | 12% | ●●○○○ 2/5 | Auth and rate limiting, Error tracking |
+| **Works** | 25% | ●●●○○ 3/5 | Builds and runs from scratch in a second environment (CI or container) |
+| **Quality** | 12% | ●●○○○ 2/5 | CI runs the tests on every push, Linter or formatter configured and passing |
+| **Security** | 12% | ●●○○○ 2/5 | Least privilege for every credential and role |
+
+Fixes that raise the overall score most:
+
+| Fix | Area | Raises overall by |
+|---|---|---|
+| Eval set scores real model output on fixed inputs, Cost per run measured | LLM / agents → 2/5 | +0.38 |
+| Builds and runs from scratch in a second environment (CI or container) | Works → 4/5 | +0.25 |
+| Least privilege for every credential and role | Security → 3/5 | +0.12 |
+
+Not applicable: Infrastructure, ML model, Data. Scored with [docs/project-maturity.md](docs/project-maturity.md) on 2026-11-19 at `6068813`; every assessment is kept as a `maturity/*` git tag.
+<!-- project-maturity:end -->
+
 ## Key features
 
 - **One chat for three jobs.** Quotes, claims and policy questions all go through the same conversation, and a supervisor agent sends each message to the right specialist.
