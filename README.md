@@ -98,16 +98,20 @@ A LangGraph **supervisor** sends each message to one of three specialist agents:
 
 The browser UI streams each step live (routing, then each tool call, then the reply). It also shows which agent answered and which tools ran, lets you attach a damage photo, and has starter prompts.
 
+<!-- project-metrics:start -->
+<!-- Generated from docs/metrics.json by the project-metrics plugin. Edit the JSON, then re-run. -->
+
 | Metric | Value | Why |
 |---|---|---|
-| **Difficulty** | Intermediate (3/5) | No hard algorithms. The challenge is wiring a supervisor, three agents, seven tools, RAG and a vision model so that routing, follow-ups and tool results stay in the right place. |
-| **Depth** | Moderate (3/5) | Handles input validation, follow-up routing, unavailable plans, total losses, a step limit and recovery from a failed tool call. The 50 tests cover the pricing and payout rules, validation, tool errors and history clean-up. No retries or partial-failure handling around the model calls. |
-| **Maturity** | Prototype | Runs on your machine with 50 automated tests, but there's no reproducible deploy, scoped access, CI or observability (see [Hardening backlog](#hardening-backlog)). |
-| **Scope** | 1 app · 4 agents · 7 tools · 4 endpoints · ~1.7k lines Python + ~0.5k front end · 0 infrastructure | A local multi-agent application, not a cloud deployment. Also ~0.4k lines of tests. |
-| **Cost & build time** | <$0.10 per interaction (target) · ~1 min to set up | Almost all of the cost is OpenAI inference (see [Cost](#cost)). Setup is a fresh `uv sync` (41 s with an empty cache) plus starting the server. The cost per interaction hasn't been measured yet. |
-| **Data sensitivity** | Mock data only | A real deployment would handle policyholder details and send claim photos to OpenAI, so it would need consent, retention and privacy review. |
+| **Difficulty** | Intermediate (3/5) | No hard algorithms. The challenge is wiring a supervisor, three agents, seven tools, RAG and a vision model so routing, follow-ups and tool results stay in the right place. |
+| **Depth** | Moderate (3/5) | Input validation, follow-up routing, unavailable plans, total losses, a step limit and recovery from a failed tool call, with tests for each. No retries or partial-failure handling around model calls. |
+| **Maturity** | Prototype (1/5) | Reproducible setup and 50 offline tests, but no eval set and no measured cost per chat, which Dev / demo needs for an LLM project. |
+| **Scope** | 4 agents · 7 tools · 4 endpoints · ~1.2k lines Python + ~0.4k front end · 0 infrastructure | A local multi-agent application, not a cloud deployment. Also ~0.3k lines of tests. |
+| **Cost & build time** | <$0.10 per chat (target) · ~1 min to stand up | Almost all cost is OpenAI inference. Not measured yet. |
+| **Data sensitivity** | Mock data only | A real deployment would handle policyholder details and send claim photos to OpenAI. |
 
-Scored with [`docs/project-metrics.md`](docs/project-metrics.md).
+Type: LLM / agent app · Scored with [`docs/project-metrics.md`](docs/project-metrics.md) on 2026-11-17 at `c26443b`.
+<!-- project-metrics:end -->
 
 ## Key features
 
@@ -354,6 +358,7 @@ This is a working prototype, not a production system. These are the known gaps t
 
 | Gap | Why it matters |
 |---|---|
+| No eval set | The tests use a scripted fake model, so nothing checks that the real model routes and answers correctly; a prompt or model change could regress silently. This and measuring the cost per chat are what Dev / demo needs. |
 | Conversations are kept in memory (`MemorySaver`) | A server restart loses every open chat. For durable sessions, pass `langgraph-checkpoint-sqlite` or `PostgresSaver` to `build_graph()` in `app/main.py`. |
 | Policy verification is mocked | Any `POL-YYYY-NNNNN` number returns an active policy with ACV $28,000 and a $500 deductible, so claims aren't checked against real customers. |
 | Rates and payout rules are illustrative | Quotes and payouts follow a simplified model, not CrownAuto's filed rating engine. |

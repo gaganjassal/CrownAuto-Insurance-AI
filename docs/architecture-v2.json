@@ -1,0 +1,46 @@
+{
+  "aria": "CrownAuto Insurance AI, running locally: the browser chat UI posts each message, with an optional damage photo, to the FastAPI chat API, which runs a LangGraph supervisor. The supervisor picks the Quote, Claims or Policy Q&A agent; each agent calls only its own tools, where tested Python code does the pricing and payout maths and policy questions are answered by searching ChromaDB. Agents call OpenAI for replies, routing, photo analysis and embeddings, and every step streams back to the browser.",
+  "kind_labels": {"model": "LLM agent", "cloud": "external API", "app": "Customer UI"},
+  "boundaries": [
+    {"x": 20,  "y": 20,  "w": 240, "h": 440, "label": "CUSTOMER'S BROWSER"},
+    {"x": 20,  "y": 480, "w": 240, "h": 220, "label": "OPENAI"},
+    {"x": 280, "y": 20,  "w": 720, "h": 680, "label": "THIS APP", "note": "FastAPI + LangGraph, runs locally"}
+  ],
+  "cards": [
+    {"x": 50,  "y": 90,  "kind": "app",   "icon": "chat",     "title": "Chat UI",           "detail": "text + damage photo"},
+    {"x": 50,  "y": 530, "kind": "cloud", "icon": "cloud",    "title": "OpenAI API",        "detail": "chat, vision, embeddings"},
+    {"x": 310, "y": 90,  "kind": "code",  "icon": "gateway",  "title": "Chat API",          "detail": "FastAPI, SSE stream"},
+    {"x": 550, "y": 90,  "kind": "model", "icon": "tree",     "title": "Supervisor",        "detail": "picks one specialist"},
+    {"x": 790, "y": 90,  "kind": "data",  "icon": "database", "title": "Session memory",    "detail": "history per chat"},
+    {"x": 310, "y": 270, "kind": "model", "icon": "sparkle",  "title": "Quote agent",       "detail": "3-plan quote"},
+    {"x": 550, "y": 270, "kind": "model", "icon": "sparkle",  "title": "Claims agent",      "detail": "claim from a photo"},
+    {"x": 790, "y": 270, "kind": "model", "icon": "sparkle",  "title": "Policy Q&A agent",  "detail": "answers with sources"},
+    {"x": 310, "y": 450, "kind": "code",  "icon": "gear",     "title": "Quote tools",       "detail": "premium maths in code"},
+    {"x": 550, "y": 450, "kind": "code",  "icon": "gear",     "title": "Claims tools",      "detail": "photo, policy, payout"},
+    {"x": 790, "y": 450, "kind": "data",  "icon": "folder",   "title": "Policy documents",  "detail": "searched in ChromaDB"}
+  ],
+  "notes": [
+    {"x": 640, "y": 625, "lines": ["Every agent, the damage-photo tool and the policy search", "call OpenAI (step 5). Prices and payouts never do."]}
+  ],
+  "arrows": [
+    {"d": "M230,150 L310,150", "both": true, "badge": [270, 150, 1]},
+    {"d": "M490,150 L550,150", "badge": [520, 150, 2]},
+    {"d": "M640,210 L640,270", "badge": [640, 240, 3]},
+    {"d": "M600,210 L600,240 L400,240 L400,270"},
+    {"d": "M680,210 L680,240 L880,240 L880,270"},
+    {"d": "M640,390 L640,450", "both": true, "badge": [640, 420, 4]},
+    {"d": "M400,390 L400,450", "both": true},
+    {"d": "M880,390 L880,450", "both": true},
+    {"d": "M310,330 L270,330 L270,470 L140,470 L140,530", "both": true, "badge": [270, 400, 5]},
+    {"d": "M730,150 L790,150", "dashed": true, "both": true, "badge": [760, 150, 6]}
+  ],
+  "steps": [
+    {"title": "Chat UI ↔ chat API",   "lines": ["message and photo in,", "each step streams back"]},
+    {"title": "Chat API → supervisor", "lines": ["runs the graph", "for this chat session"]},
+    {"title": "Supervisor → agent",   "lines": ["Quote, Claims or", "Policy Q&A"]},
+    {"title": "Agent ↔ its tools",    "lines": ["only its own tools;", "money maths in code"]},
+    {"title": "Agents ↔ OpenAI",      "lines": ["replies, routing,", "photo and embeddings"]},
+    {"title": "Graph ↔ memory",       "lines": ["follow-ups keep context;", "lost on restart"], "dashed": true}
+  ],
+  "legend": ["data", "code", "model", "app", "cloud"]
+}
