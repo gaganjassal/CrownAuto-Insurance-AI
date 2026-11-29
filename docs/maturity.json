@@ -1,0 +1,259 @@
+{
+  "schema": "project-maturity/v1",
+  "repo": "JassalCorp-AI-Lab/CrownAuto-Insurance-AI",
+  "assessed": "2026-11-19",
+  "commit": "6068813",
+  "primary": "llm",
+  "summary": "A local multi-agent insurance assistant that installs, starts and passes its 50 offline tests exactly as documented, held back by no eval set, no measured cost per chat, no CI and no tracing.",
+  "areas": {
+    "works": {
+      "applies": true,
+      "gates": {
+        "works.readme-setup": {
+          "ok": true,
+          "how": "ran",
+          "evidence": "Clean clone of feat/metrics-and-architecture-v2: uv sync (34 s, uv 0.13.9), cp .env.example .env, as the Quick start says"
+        },
+        "works.entry-point": {
+          "ok": true,
+          "how": "ran",
+          "evidence": "uv run uvicorn app.main:app: 'Application startup complete', GET / returns 200 with the chat UI"
+        },
+        "works.tests-pass": {
+          "ok": true,
+          "how": "ran",
+          "evidence": "uv run pytest: 50 passed in 5.5 s, offline"
+        },
+        "works.demo-output": {
+          "ok": true,
+          "how": "user-ran",
+          "evidence": "User confirmed on 2026-11-19 that the README's sample chat works on the current code with a real OpenAI key"
+        },
+        "works.clean-env": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No CI workflow or Dockerfile; only run on a developer machine"
+        },
+        "works.limits": {
+          "ok": true,
+          "how": "static",
+          "evidence": "README 'Hardening backlog' lists the known gaps: mocked policy checks, in-memory sessions, illustrative rates, no auth"
+        }
+      }
+    },
+    "quality": {
+      "applies": true,
+      "gates": {
+        "quality.tests": {
+          "ok": true,
+          "how": "static",
+          "evidence": "tests/unit, tests/api, tests/integration: 50 cases with a scripted FakeChatModel"
+        },
+        "quality.pinned": {
+          "ok": true,
+          "how": "static",
+          "evidence": "uv.lock + .python-version (3.12)"
+        },
+        "quality.ci": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No .github/workflows"
+        },
+        "quality.lint": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No linter or formatter configured in pyproject.toml"
+        }
+      }
+    },
+    "security": {
+      "applies": true,
+      "gates": {
+        "security.prepublish": {
+          "ok": true,
+          "how": "ran",
+          "evidence": "prepublish-scan: 0 high, 0 medium findings in 67 files and 6 commits; terminal screenshot checked by eye, the 5 UI screenshots show mock data"
+        },
+        "security.gitignore": {
+          "ok": true,
+          "how": "static",
+          "evidence": ".gitignore has .env, .venv/ and data/"
+        },
+        "security.secrets": {
+          "ok": true,
+          "how": "static",
+          "evidence": "OPENAI_API_KEY read by pydantic-settings from .env (app/core/config.py); .env.example has a placeholder"
+        },
+        "security.least-privilege": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "One OpenAI key for every role, and the API is open, so anyone reaching the server spends on that key"
+        }
+      }
+    },
+    "llm": {
+      "applies": true,
+      "gates": {
+        "llm.eval-set": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "Tests use FakeChatModel; nothing scores the real model's routing or answers"
+        },
+        "llm.cost": {
+          "ok": false,
+          "how": "claimed",
+          "evidence": "README Cost section gives an estimate per chat; not measured"
+        },
+        "llm.tracing": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No tracing or per-call cost logging"
+        },
+        "llm.timeouts": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "ChatOpenAI created without a timeout (app/llm/factory.py); only the library's default retries"
+        },
+        "llm.guardrails": {
+          "ok": true,
+          "how": "static",
+          "evidence": "Input validation in app/api/forms.py, GRAPH_RECURSION_LIMIT step limit, history cleaned before each call, prices computed in code not by the model"
+        }
+      }
+    },
+    "app": {
+      "applies": true,
+      "gates": {
+        "app.validation": {
+          "ok": true,
+          "how": "static",
+          "evidence": "app/api/forms.py: empty message, bad session_id, image type and size all rejected with HTTPException"
+        },
+        "app.errors": {
+          "ok": true,
+          "how": "static",
+          "evidence": "4xx messages for bad input; model failures become 502 with a ChatError message (app/api/routes/chat.py)"
+        },
+        "app.auth": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No authentication or rate limiting on /api/chat"
+        },
+        "app.error-tracking": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "Errors only go to the console log"
+        }
+      }
+    },
+    "infra": {
+      "applies": false,
+      "why": "Runs locally; no IaC or deployment"
+    },
+    "ml": {
+      "applies": false,
+      "why": "Uses hosted OpenAI models; no training"
+    },
+    "data": {
+      "applies": false,
+      "why": "No database or pipeline; the local Chroma index is a cache rebuilt from app/knowledge/documents.py"
+    }
+  },
+  "result": {
+    "areas": {
+      "works": {
+        "level": 3,
+        "weight": 2,
+        "share": 0.25,
+        "blocked_by": [
+          "Builds and runs from scratch in a second environment (CI or container)"
+        ]
+      },
+      "quality": {
+        "level": 2,
+        "weight": 1,
+        "share": 0.12,
+        "blocked_by": [
+          "CI runs the tests on every push",
+          "Linter or formatter configured and passing"
+        ]
+      },
+      "security": {
+        "level": 2,
+        "weight": 1,
+        "share": 0.12,
+        "blocked_by": [
+          "Least privilege for every credential and role"
+        ]
+      },
+      "llm": {
+        "level": 1,
+        "weight": 3,
+        "share": 0.38,
+        "blocked_by": [
+          "Eval set scores real model output on fixed inputs",
+          "Cost per run measured"
+        ]
+      },
+      "app": {
+        "level": 2,
+        "weight": 1,
+        "share": 0.12,
+        "blocked_by": [
+          "Auth and rate limiting",
+          "Error tracking"
+        ]
+      }
+    },
+    "weighted": 1.88,
+    "capped_by_works": false,
+    "overall": 1.8,
+    "level": 1,
+    "name": "Prototype",
+    "next_steps": [
+      {
+        "area": "llm",
+        "to_level": 2,
+        "gates": [
+          "Eval set scores real model output on fixed inputs",
+          "Cost per run measured"
+        ],
+        "gain": 0.38
+      },
+      {
+        "area": "works",
+        "to_level": 4,
+        "gates": [
+          "Builds and runs from scratch in a second environment (CI or container)"
+        ],
+        "gain": 0.25
+      },
+      {
+        "area": "security",
+        "to_level": 3,
+        "gates": [
+          "Least privilege for every credential and role"
+        ],
+        "gain": 0.12
+      },
+      {
+        "area": "quality",
+        "to_level": 3,
+        "gates": [
+          "CI runs the tests on every push",
+          "Linter or formatter configured and passing"
+        ],
+        "gain": 0.12
+      },
+      {
+        "area": "app",
+        "to_level": 3,
+        "gates": [
+          "Auth and rate limiting",
+          "Error tracking"
+        ],
+        "gain": 0.12
+      }
+    ]
+  }
+}

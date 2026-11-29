@@ -1,0 +1,191 @@
+{
+  "schema": "project-metrics/v1",
+  "repo": "JassalCorp-AI-Lab/CrownAuto-Insurance-AI",
+  "assessed": "2026-11-17",
+  "commit": "c26443b",
+  "type": {
+    "primary": "llm-agent",
+    "also": [
+      "web-app"
+    ]
+  },
+  "tiles": [
+    {
+      "slot": "sizeA",
+      "value": "4",
+      "label": "agents",
+      "source": "app/workflow/graph.py: supervisor node + 3 in AGENT_NODES"
+    },
+    {
+      "slot": "sizeB",
+      "value": "7",
+      "label": "tools",
+      "source": "app/tools/*.py: 7 @tool functions"
+    },
+    {
+      "slot": "proof",
+      "value": "50",
+      "label": "tests",
+      "source": "tests/: 34 test functions, 50 cases after parametrize expansion"
+    },
+    {
+      "slot": "cost",
+      "value": "<$0.10",
+      "label": "per chat, target",
+      "source": "README Cost section; not measured",
+      "measured": false
+    },
+    {
+      "slot": "time",
+      "value": "~1 min",
+      "label": "to stand up",
+      "source": "README: uv sync 41 s with an empty cache, plus server start"
+    }
+  ],
+  "difficulty": {
+    "level": 3,
+    "name": "Intermediate",
+    "why": "No hard algorithms. The challenge is wiring a supervisor, three agents, seven tools, RAG and a vision model so routing, follow-ups and tool results stay in the right place."
+  },
+  "depth": {
+    "level": 3,
+    "name": "Moderate",
+    "why": "Input validation, follow-up routing, unavailable plans, total losses, a step limit and recovery from a failed tool call, with tests for each. No retries or partial-failure handling around model calls."
+  },
+  "maturity": {
+    "level": 1,
+    "name": "Prototype",
+    "why": "Reproducible setup and 50 offline tests, but no eval set and no measured cost per chat, which Dev / demo needs for an LLM project.",
+    "gates": [
+      {
+        "level": 2,
+        "gate": "Reproducible setup",
+        "ok": true,
+        "evidence": "uv.lock + .python-version; three documented commands"
+      },
+      {
+        "level": 2,
+        "gate": "Automated tests",
+        "ok": true,
+        "evidence": "50 cases, model stubbed by FakeChatModel"
+      },
+      {
+        "level": 2,
+        "gate": "Documented teardown",
+        "ok": true,
+        "evidence": "Runs locally; nothing to tear down"
+      },
+      {
+        "level": 2,
+        "gate": "Eval set",
+        "ok": false,
+        "evidence": "Tests check wiring with a fake model; nothing scores real model routing or answers"
+      },
+      {
+        "level": 2,
+        "gate": "Measured cost per run",
+        "ok": false,
+        "evidence": "Cost per chat is a target, not a measurement"
+      },
+      {
+        "level": 3,
+        "gate": "CI on every push",
+        "ok": false,
+        "evidence": "No .github/workflows"
+      },
+      {
+        "level": 3,
+        "gate": "Observability",
+        "ok": false,
+        "evidence": "Steps shown in the UI; nothing stored"
+      },
+      {
+        "level": 3,
+        "gate": "Tracing with cost",
+        "ok": false,
+        "evidence": "No tracing"
+      },
+      {
+        "level": 3,
+        "gate": "Timeouts and retries on model calls",
+        "ok": false,
+        "evidence": "None around model calls"
+      },
+      {
+        "level": 3,
+        "gate": "Guardrails",
+        "ok": true,
+        "evidence": "Input validation, step limit, money maths kept out of the model"
+      }
+    ]
+  },
+  "scope": {
+    "summary": "4 agents · 7 tools · 4 endpoints · ~1.2k lines Python + ~0.4k front end · 0 infrastructure",
+    "why": "A local multi-agent application, not a cloud deployment. Also ~0.3k lines of tests.",
+    "loc": {
+      "app": 1234,
+      "frontend": 426,
+      "tests": 277,
+      "infra": 0
+    }
+  },
+  "cost_build": {
+    "summary": "<$0.10 per chat (target) · ~1 min to stand up",
+    "why": "Almost all cost is OpenAI inference. Not measured yet."
+  },
+  "optional": [
+    {
+      "metric": "Data sensitivity",
+      "value": "Mock data only",
+      "why": "A real deployment would handle policyholder details and send claim photos to OpenAI."
+    }
+  ],
+  "backlog": [
+    {
+      "gap": "No eval set",
+      "why": "Nothing proves the real model routes and answers correctly; a prompt change could regress silently.",
+      "blocks_level": 2
+    },
+    {
+      "gap": "Cost per chat not measured",
+      "why": "The <$0.10 figure is a target.",
+      "blocks_level": 2
+    },
+    {
+      "gap": "No CI",
+      "why": "Tests run only when someone remembers.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "No tracing or cost tracking",
+      "why": "Nothing is stored for audit, quality review or spend monitoring.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "No timeouts or retries around model calls",
+      "why": "A slow or failed OpenAI call fails the whole turn.",
+      "blocks_level": 3
+    }
+  ],
+  "showcase": {
+    "title": "CrownAuto Insurance AI",
+    "summary": "Multi-agent AI assistant for a fictional Canadian auto insurer. A LangGraph supervisor routes each chat to a Quote, Claims (photo damage analysis) or Policy Q&A (RAG over ChromaDB) agent. Tested Python code does the pricing and payout maths, not the LLM.",
+    "tech": [
+      "LangGraph",
+      "OpenAI",
+      "ChromaDB",
+      "FastAPI",
+      "Python",
+      "Server-Sent Events"
+    ],
+    "focus": [
+      "Multi-agent",
+      "Tool calling",
+      "RAG"
+    ],
+    "diagram": {
+      "src": "docs/agent-flow.svg",
+      "alt": "Flow diagram of CrownAuto Insurance AI: a customer message goes to a supervisor, which routes it to the Quote, Claims or Policy Q&A agent. Each agent calls only its own tools, then sends the reply back to the customer."
+    }
+  }
+}
