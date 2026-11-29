@@ -178,6 +178,11 @@
       "Python",
       "Server-Sent Events"
     ],
+    "focus": [
+      "Multi-agent",
+      "Tool calling",
+      "RAG"
+    ],
     "diagram": {
       "src": "docs/agent-flow.svg",
       "alt": "Flow diagram of CrownAuto Insurance AI: a customer message goes to a supervisor, which routes it to the Quote, Claims or Policy Q&A agent. Each agent calls only its own tools, then sends the reply back to the customer."
